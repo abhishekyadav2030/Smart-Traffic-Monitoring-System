@@ -811,12 +811,14 @@ const TrafficAnalytics: React.FC<Props> = ({ trafficData, allowedRoads }) => {
                         fill="#22D3EE"
                         name="cars"
                         radius={[4, 4, 0, 0]}
+                        isAnimationActive={false}
                       />
                       <Bar
                         dataKey="motors"
                         fill="#00E599"
                         name="motors"
                         radius={[4, 4, 0, 0]}
+                        isAnimationActive={false}
                       />
                     </BarChart>
                   </ResponsiveContainer>
@@ -876,12 +878,14 @@ const TrafficAnalytics: React.FC<Props> = ({ trafficData, allowedRoads }) => {
                         fill="#F59E0B"
                         name="carSpeed"
                         radius={[4, 4, 0, 0]}
+                        isAnimationActive={false}
                       />
                       <Bar
                         dataKey="motorSpeed"
                         fill="#818CF8"
                         name="motorSpeed"
                         radius={[4, 4, 0, 0]}
+                        isAnimationActive={false}
                       />
                     </BarChart>
                   </ResponsiveContainer>
@@ -1091,6 +1095,7 @@ const TrafficAnalytics: React.FC<Props> = ({ trafficData, allowedRoads }) => {
                           connectNulls={true}
                           strokeWidth={2.4}
                           dot={false}
+                          isAnimationActive={false}
                           activeDot={{
                             r: 5,
                             fill: COLORS[index % COLORS.length],
@@ -1130,6 +1135,7 @@ const TrafficAnalytics: React.FC<Props> = ({ trafficData, allowedRoads }) => {
                       innerRadius="38%"
                       paddingAngle={2}
                       dataKey="value"
+                      isAnimationActive={false}
                     >
                       {pieData.map((_, index) => (
                         <Cell

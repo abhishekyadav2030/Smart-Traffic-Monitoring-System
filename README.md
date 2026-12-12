@@ -8,7 +8,9 @@ An intelligent traffic monitoring system that uses AI to detect and track vehicl
 
 ## Short Demo
 
-https://github.com/user-attachments/assets/143d2063-2be7-40d9-a1ea-3e07eed10ddb
+![Smart Traffic Monitoring System Demo](.github/demo.gif)
+
+- [Watch Full Demo Video (.mp4)](.github/demo.mp4)
 
 ## Features
 

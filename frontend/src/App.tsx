@@ -79,6 +79,7 @@ function AppContent() {
   const hideDropdownTimeout = useRef<ReturnType<typeof setTimeout> | null>(
     null,
   );
+  const hoverOpenedAtRef = useRef<number>(0);
   const navigate = useNavigate();
 
   const handleLoginSuccess = () => setAuthed(true);
@@ -201,20 +202,30 @@ function AppContent() {
 
           <div className="app-actions" ref={dropdownRef}>
             {authed && (
-              <>
+              <div
+                className="relative"
+                onMouseEnter={() => {
+                  if (hideDropdownTimeout.current)
+                    clearTimeout(hideDropdownTimeout.current);
+                  if (!showUserDropdown) {
+                    hoverOpenedAtRef.current = Date.now();
+                  }
+                  setShowUserDropdown(true);
+                }}
+                onMouseLeave={() => {
+                  hideDropdownTimeout.current = setTimeout(
+                    () => setShowUserDropdown(false),
+                    200,
+                  );
+                }}
+              >
                 <button
                   className="app-account-trigger"
-                  onClick={() => setShowUserDropdown((v) => !v)}
-                  onMouseEnter={() => {
-                    if (hideDropdownTimeout.current)
-                      clearTimeout(hideDropdownTimeout.current);
-                    setShowUserDropdown(true);
-                  }}
-                  onMouseLeave={() => {
-                    hideDropdownTimeout.current = setTimeout(
-                      () => setShowUserDropdown(false),
-                      200,
-                    );
+                  onClick={() => {
+                    if (Date.now() - hoverOpenedAtRef.current < 500) {
+                      return;
+                    }
+                    setShowUserDropdown((v) => !v);
                   }}
                   aria-expanded={showUserDropdown}
                   aria-haspopup="menu"
@@ -225,22 +236,12 @@ function AppContent() {
                 </button>
                 <div
                   role="menu"
+                  aria-hidden={!showUserDropdown}
                   className={`app-account-dropdown ${
                     showUserDropdown
-                      ? "opacity-100 scale-100 pointer-events-auto"
-                      : "opacity-0 scale-95 pointer-events-none"
+                      ? "opacity-100 scale-100 visible pointer-events-auto"
+                      : "opacity-0 scale-95 invisible pointer-events-none"
                   }`}
-                  onMouseEnter={() => {
-                    if (hideDropdownTimeout.current)
-                      clearTimeout(hideDropdownTimeout.current);
-                    setShowUserDropdown(true);
-                  }}
-                  onMouseLeave={() => {
-                    hideDropdownTimeout.current = setTimeout(
-                      () => setShowUserDropdown(false),
-                      200,
-                    );
-                  }}
                 >
                   {isAdmin && (
                     <NavLink
@@ -271,7 +272,7 @@ function AppContent() {
                     <LogOut className="h-4 w-4" /> Sign Out
                   </button>
                 </div>
-              </>
+              </div>
             )}
 
             <Button
