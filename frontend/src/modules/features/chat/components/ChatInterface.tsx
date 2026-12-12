@@ -54,25 +54,12 @@ const markdownComponents: Components = {
     return inline ? (
       <code
         {...rest}
-        style={{
-          background: "rgba(148, 163, 184, 0.2)",
-          borderRadius: 4,
-          padding: "2px 4px",
-          fontSize: 13,
-        }}
+        className="rounded bg-muted px-1.5 py-0.5 font-mono text-[13px]"
       >
         {children}
       </code>
     ) : (
-      <pre
-        style={{
-          background: "#111827",
-          color: "#e5e7eb",
-          borderRadius: 6,
-          padding: 12,
-          overflowX: "auto",
-        }}
-      >
+      <pre className="my-2 overflow-x-auto rounded-xl border border-border bg-muted/80 dark:bg-[#0a0e14] p-3 font-mono text-xs text-foreground">
         <code>{children}</code>
       </pre>
     );
@@ -126,9 +113,9 @@ interface Message {
 
 const createWelcomeMessage = (): Message => ({
   id: "1",
-  text: "Xin chào! Tôi là trợ lý AI của hệ thống giao thông thông minh. Bạn có thể hỏi tôi về tình trạng giao thông hiện tại, thống kê xe cộ, hoặc bất kỳ thông tin nào về các tuyến đường đang được giám sát. Tôi có thể giúp gì cho bạn?",
+  text: "Hello! I am the AI assistant for the Smart Traffic Monitoring System. Ask me about live traffic conditions, vehicle counts, speeds, or any monitored road. How can I help you today?",
   user: false,
-  time: new Date().toLocaleTimeString("vi-VN"),
+  time: new Date().toLocaleTimeString("en-US"),
 });
 
 // Memoized MessageBubble component để tránh re-render không cần thiết
@@ -164,13 +151,13 @@ const MessageBubble = memo(
             isUser ? "flex-row-reverse ml-auto" : "mr-auto"
           }`}
         >
-          <Avatar className="w-8 h-8 border border-slate-200 dark:border-slate-700 shrink-0 mt-1">
+          <Avatar className="w-8 h-8 border border-border shrink-0 mt-1">
             {isUser ? (
-              <AvatarFallback className="bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-100">
+              <AvatarFallback className="bg-secondary text-secondary-foreground">
                 <User className="w-4 h-4" />
               </AvatarFallback>
             ) : (
-              <AvatarFallback className="bg-gradient-to-br from-violet-500 to-fuchsia-500 text-white">
+              <AvatarFallback className="bg-gradient-to-br from-[#00e599] to-[#22d3ee] text-[#04120c]">
                 <Bot className="w-4 h-4" />
               </AvatarFallback>
             )}
@@ -179,23 +166,21 @@ const MessageBubble = memo(
           <div
             className={`flex min-w-0 flex-col ${isUser ? "items-end" : "items-start"} flex-1`}
           >
-            <div className="mb-1.5 flex items-center gap-2 text-[11px] font-medium text-slate-500 dark:text-slate-400">
-              <span>{isUser ? "Bạn" : "Trợ lý"}</span>
-              <span className="text-slate-400 dark:text-slate-500">
-                {msg.time}
-              </span>
+            <div className="mb-1.5 flex items-center gap-2 font-mono text-[11px] font-medium text-muted-foreground">
+              <span>{isUser ? "You" : "Assistant"}</span>
+              <span className="opacity-75">{msg.time}</span>
               {msg.typing && (
-                <Loader2 className="w-3.5 h-3.5 animate-spin text-slate-400 dark:text-slate-500" />
+                <Loader2 className="w-3.5 h-3.5 animate-spin text-primary" />
               )}
             </div>
 
             <div
               className={`w-fit max-w-[88%] text-[15px] leading-7 text-left break-words border ${
                 isUser
-                  ? "rounded-[1.8rem] px-6 py-4 bg-gradient-to-br from-violet-600 to-fuchsia-600 border-violet-400/30 text-white shadow-[0_12px_30px_rgba(139,92,246,0.25)]"
+                  ? "rounded-2xl rounded-tr-sm px-5 py-3.5 bg-emerald-600 dark:bg-gradient-to-br dark:from-[#00e599] dark:to-[#22d3ee] border-emerald-500/40 text-white dark:text-[#04120c] font-medium shadow-[0_8px_24px_rgba(0,229,153,0.18)]"
                   : hasImage
-                    ? "rounded-3xl px-5 py-5 bg-white/80 dark:bg-slate-900/55 border-slate-200/70 dark:border-slate-700/70 text-slate-900 dark:text-slate-100 shadow-[0_10px_28px_rgba(15,23,42,0.14)]"
-                    : "rounded-[1.8rem] px-6 py-4 bg-white/90 dark:bg-slate-800/70 border-slate-200/80 dark:border-slate-700/70 text-slate-900 dark:text-slate-100 shadow-sm"
+                    ? "rounded-2xl rounded-tl-sm px-5 py-4 bg-card/90 border-border text-card-foreground shadow-sm backdrop-blur-md"
+                    : "rounded-2xl rounded-tl-sm px-5 py-3.5 bg-card/90 border-border text-card-foreground shadow-sm backdrop-blur-md"
               }`}
             >
               {msg.image && msg.image.length > 0 && (
@@ -215,11 +200,11 @@ const MessageBubble = memo(
                           type="button"
                           className="w-full hover:opacity-95 transition"
                           onClick={() => onPreviewImage(normalizedImage)}
-                          title="Xem ảnh lớn"
+                          title="View full image"
                         >
                           <img
                             src={normalizedImage}
-                            alt="Ảnh chat"
+                            alt="Chat attachment"
                             className="w-full max-h-[460px] object-contain"
                             style={{ width: "100%" }}
                           />
@@ -232,7 +217,7 @@ const MessageBubble = memo(
                               rel="noopener noreferrer"
                               className="text-xs font-medium text-cyan-700 hover:text-cyan-600 dark:text-cyan-300 dark:hover:text-cyan-200"
                             >
-                              Mở link ảnh gốc
+                              Open original image
                             </a>
                           </div>
                         )}
@@ -259,7 +244,7 @@ const MessageBubble = memo(
                   variant="ghost"
                   size="icon"
                   onClick={() => onCopyMessage(msg.text, msg.id)}
-                  title="Sao chép nội dung"
+                  title="Copy message"
                   className="h-7 w-7 p-1 text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700"
                 >
                   {copiedMessageId === msg.id ? (
@@ -382,7 +367,6 @@ const ChatInterface = () => {
         setMessages(history);
       }
     })();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Auto-scroll khi messages thay đổi (gửi tin mới hoặc nhận tin mới)
@@ -403,7 +387,7 @@ const ChatInterface = () => {
   // Show message if no token
   useEffect(() => {
     if (!currentToken) {
-      toast.error("Vui lòng đăng nhập để sử dụng chat AI");
+      toast.error("Please sign in to use AI Chat");
     }
   }, [currentToken]);
 
@@ -423,8 +407,8 @@ const ChatInterface = () => {
       console.error("WebSocket Error:", wsError);
       // Only show error toast if it's a final error, not retry messages
       if (
-        wsError.includes("Không thể kết nối với server") ||
-        wsError.includes("Lỗi kết nối WebSocket")
+        wsError.includes("Unable to connect to server") ||
+        wsError.includes("WebSocket connection error")
       ) {
         toast.error(wsError);
       }
@@ -453,7 +437,7 @@ const ChatInterface = () => {
       id: generateMessageId(),
       text: userMessage,
       user: true,
-      time: new Date().toLocaleTimeString("vi-VN"),
+      time: new Date().toLocaleTimeString("en-US"),
     };
     setMessages((prev) => [...prev, userMsg]);
 
@@ -476,12 +460,12 @@ const ChatInterface = () => {
           ...prev.filter((msg) => msg.id !== "typing"),
           {
             id: generateMessageId(),
-            text: "Không thể kết nối tới AI. Vui lòng thử lại sau.",
+            text: "Unable to connect to AI. Please try again later.",
             user: false,
-            time: new Date().toLocaleTimeString("vi-VN"),
+            time: new Date().toLocaleTimeString("en-US"),
           },
         ]);
-        toast.error("Không thể kết nối tới AI");
+        toast.error("Unable to connect to AI");
         setIsLoading(false);
         inputRef.current?.focus();
         return;
@@ -495,12 +479,12 @@ const ChatInterface = () => {
           ...prev.filter((msg) => msg.id !== "typing"),
           {
             id: generateMessageId(),
-            text: "Không thể gửi tin nhắn tới AI. Vui lòng thử lại.",
+            text: "Failed to send message to AI. Please try again.",
             user: false,
-            time: new Date().toLocaleTimeString("vi-VN"),
+            time: new Date().toLocaleTimeString("en-US"),
           },
         ]);
-        toast.error("Không thể gửi tin nhắn tới AI");
+        toast.error("Failed to send message to AI");
         setIsLoading(false);
         inputRef.current?.focus();
       }
@@ -512,13 +496,13 @@ const ChatInterface = () => {
         ...prev.filter((msg) => msg.id !== "typing"),
         {
           id: generateMessageId(),
-          text: "Đã xảy ra lỗi khi gửi tin nhắn. Vui lòng thử lại.",
+          text: "An error occurred while sending your message. Please try again.",
           user: false,
-          time: new Date().toLocaleTimeString("vi-VN"),
+          time: new Date().toLocaleTimeString("en-US"),
         },
       ]);
 
-      toast.error("Không thể kết nối với AI");
+      toast.error("Unable to connect to AI");
       setIsLoading(false);
       inputRef.current?.focus();
     }
@@ -564,18 +548,15 @@ const ChatInterface = () => {
             id: generateMessageId(),
             text: processedText,
             user: false,
-            time: new Date().toLocaleTimeString("vi-VN"),
+            time: new Date().toLocaleTimeString("en-US"),
             image: imageUrls,
           },
         ];
       });
-      // Bỏ toast success notification
-      // toast.success("Đã nhận được phản hồi từ AI");
       setIsLoading(false);
       inputRef.current?.focus();
-      // eslint-disable-next-line no-empty
-    } catch (error) {
-      toast.error("Lỗi khi xử lý phản hồi");
+    } catch {
+      toast.error("Failed to process AI response");
     }
   }, [chatData]);
 
@@ -594,9 +575,9 @@ const ChatInterface = () => {
     const success = await clearServerChatHistory();
     setMessages([createWelcomeMessage()]);
     if (success) {
-      toast.success("Đã xóa lịch sử chat");
+      toast.success("Chat history cleared");
     } else {
-      toast.error("Không thể xóa lịch sử trên server");
+      toast.error("Failed to clear server chat history");
     }
   }, []);
 
@@ -605,9 +586,9 @@ const ChatInterface = () => {
       await navigator.clipboard.writeText(text);
       setCopiedMessageId(messageId);
       setTimeout(() => setCopiedMessageId(null), 1500);
-      toast.success("Đã sao chép nội dung");
+      toast.success("Copied to clipboard");
     } catch {
-      toast.error("Không thể sao chép nội dung");
+      toast.error("Failed to copy message");
     }
   }, []);
 
@@ -615,50 +596,64 @@ const ChatInterface = () => {
     setPreviewImage(normalizeImageSource(rawImage));
   }, []);
 
+  useEffect(() => {
+    if (!previewImage) return;
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setPreviewImage(null);
+    };
+    window.addEventListener("keydown", handleEsc);
+    return () => window.removeEventListener("keydown", handleEsc);
+  }, [previewImage]);
+
+  const quickPrompts = [
+    "What is the current traffic status?",
+    "Which routes are congested right now?",
+    "Show average speed summary across routes",
+  ];
+
   // --- COMPONENT RETURN ---
   return (
-    <div className="relative h-full flex flex-col overflow-hidden bg-slate-50 dark:bg-[#0b1020]">
-      {/* Background gradient */}
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_15%_12%,rgba(167,139,250,0.18),transparent_34%),radial-gradient(circle_at_84%_86%,rgba(59,130,246,0.12),transparent_30%)] dark:bg-[radial-gradient(circle_at_15%_12%,rgba(139,92,246,0.24),transparent_34%),radial-gradient(circle_at_84%_86%,rgba(56,189,248,0.12),transparent_30%)]" />
-
+    <div className="relative h-full flex flex-col overflow-hidden bg-transparent">
       {/* ── Chat header ──────────────────────────────────── */}
-      <div className="relative z-10 shrink-0 border-b border-slate-200/60 dark:border-slate-700/60 bg-white/85 dark:bg-[#0f172a]/85 backdrop-blur-xl">
+      <div className="relative z-10 shrink-0 border-b border-border bg-card/80 backdrop-blur-xl">
         <div className="mx-auto w-full max-w-5xl px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="h-9 w-9 rounded-xl bg-gradient-to-br from-violet-500 to-fuchsia-500 text-white grid place-items-center shadow-sm shrink-0">
+            <div className="h-9 w-9 rounded-xl bg-gradient-to-br from-[#00e599] to-[#22d3ee] text-[#04120c] grid place-items-center shadow-[0_0_16px_rgba(0,229,153,0.25)] shrink-0">
               <Bot className="w-4 h-4" />
             </div>
             <div>
-              <h1 className="text-sm sm:text-base font-semibold text-slate-900 dark:text-slate-100 leading-tight">
-                Trợ lý AI giao thông
+              <h1 className="text-sm sm:text-base font-semibold text-foreground leading-tight">
+                Traffic AI Assistant
               </h1>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-tight mt-0.5">
-                Trả lời nhanh, có kèm ảnh realtime khi có dữ liệu
+              <p className="text-[11px] text-muted-foreground leading-tight mt-0.5">
+                Fast answers with real-time camera snapshots when available
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
             <Badge
+              variant="outline"
               className={
                 isWsConnected
-                  ? "bg-emerald-100 text-emerald-800 border border-emerald-300 dark:bg-emerald-900/30 dark:text-emerald-300 dark:border-emerald-800 text-xs"
-                  : "bg-rose-100 text-rose-800 border border-rose-300 dark:bg-rose-900/30 dark:text-rose-300 dark:border-rose-800 text-xs"
+                  ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/30 font-mono text-[11px]"
+                  : "bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-500/30 font-mono text-[11px]"
               }
             >
               {isWsConnected ? (
-                <Wifi className="w-3 h-3 mr-0.5" />
+                <Wifi className="w-3 h-3 mr-1" />
               ) : (
-                <WifiOff className="w-3 h-3 mr-0.5" />
+                <WifiOff className="w-3 h-3 mr-1" />
               )}
-              {isWsConnected ? "Online" : "Offline"}
+              {isWsConnected ? "ONLINE" : "OFFLINE"}
             </Badge>
             <Button
               variant="ghost"
               size="sm"
               onClick={clearChat}
-              title="Xóa lịch sử chat"
-              className="h-8 w-8 p-0 bg-white/80 dark:bg-slate-800/80 hover:bg-rose-100 dark:hover:bg-rose-900/20 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:text-rose-700 dark:hover:text-rose-400 transition-colors"
+              aria-label="Clear chat history"
+              title="Clear chat history"
+              className="h-8 w-8 p-0 bg-background/70 hover:bg-rose-500/10 border border-border text-muted-foreground hover:text-rose-500 transition-colors"
             >
               <Trash2 className="w-3.5 h-3.5" />
             </Button>
@@ -681,6 +676,25 @@ const ChatInterface = () => {
                 />
               ))}
             </AnimatePresence>
+
+            {messages.length <= 1 && (
+              <div className="flex flex-wrap gap-2 pl-11 pt-1">
+                {quickPrompts.map((prompt) => (
+                  <button
+                    key={prompt}
+                    type="button"
+                    onClick={() => {
+                      setInput(prompt);
+                      inputRef.current?.focus();
+                    }}
+                    className="rounded-full border border-border bg-card/85 px-3 py-1.5 text-xs font-medium text-muted-foreground hover:border-primary/50 hover:text-primary transition-colors cursor-pointer"
+                  >
+                    {prompt}
+                  </button>
+                ))}
+              </div>
+            )}
+
             {/* Anchor để scroll xuống */}
             <div ref={messagesEndRef} className="h-1" />
           </div>
@@ -688,23 +702,23 @@ const ChatInterface = () => {
       </div>
 
       {/* ── Input area ────────────────────────────────────── */}
-      <div className="relative z-10 shrink-0 border-t border-slate-200/60 dark:border-slate-700/60 bg-white/85 dark:bg-[#0f172a]/85 backdrop-blur-xl">
+      <div className="relative z-10 shrink-0 border-t border-border bg-card/80 backdrop-blur-xl">
         <form
-          className="mx-auto w-full max-w-5xl px-4 sm:px-6 py-3 sm:py-4"
+          className="mx-auto w-full max-w-5xl px-4 sm:px-6 py-3"
           onSubmit={(e) => {
             e.preventDefault();
             handleSendMessage();
           }}
         >
-          <div className="rounded-2xl border border-slate-300/80 dark:border-slate-700/80 bg-white/90 dark:bg-slate-900/75 shadow-[0_4px_20px_rgba(15,23,42,0.08)] px-3 py-2 flex items-center gap-2 sm:gap-3">
+          <div className="rounded-2xl border border-border bg-background/80 focus-within:border-primary/60 focus-within:ring-2 focus-within:ring-primary/20 shadow-sm px-3 py-2 flex items-center gap-2 sm:gap-3 transition-all">
             <div className="flex-1 min-w-0">
               <Input
                 ref={inputRef}
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 onKeyDown={handleKeyDown}
-                placeholder="Nhập câu hỏi về giao thông..."
-                className="h-10 bg-transparent border-0 shadow-none focus-visible:ring-0 placeholder:text-slate-400 dark:placeholder:text-slate-500 text-sm"
+                placeholder="Ask a question about traffic..."
+                className="h-10 bg-transparent border-0 shadow-none focus-visible:ring-0 placeholder:text-muted-foreground text-sm"
                 disabled={isLoading}
               />
             </div>
@@ -713,8 +727,9 @@ const ChatInterface = () => {
               variant="default"
               size="icon"
               disabled={isLoading || !input.trim()}
-              title="Gửi"
-              className="h-10 w-10 shrink-0 bg-gradient-to-br from-violet-500 to-fuchsia-500 hover:from-violet-400 hover:to-fuchsia-400 text-white disabled:opacity-40 disabled:cursor-not-allowed transition-all rounded-xl shadow-[0_4px_12px_rgba(139,92,246,0.35)]"
+              aria-label="Send message"
+              title="Send"
+              className="h-10 w-10 shrink-0 bg-primary text-primary-foreground hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed transition-all rounded-xl shadow-[0_4px_14px_rgba(0,229,153,0.22)]"
             >
               {isLoading ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
@@ -723,12 +738,12 @@ const ChatInterface = () => {
               )}
             </Button>
           </div>
-          <p className="mt-1.5 text-center text-[11px] text-slate-400 dark:text-slate-500">
-            Nhấn{" "}
-            <kbd className="px-1 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[10px] font-mono">
+          <p className="mt-1.5 text-center text-[11px] text-muted-foreground">
+            Press{" "}
+            <kbd className="px-1.5 py-0.5 rounded bg-muted border border-border text-[10px] font-mono">
               Enter
             </kbd>{" "}
-            để gửi nhanh
+            to send
           </p>
         </form>
       </div>

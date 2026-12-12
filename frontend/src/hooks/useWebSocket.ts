@@ -109,14 +109,14 @@ export const useWebSocket = (
           }
 
           setError(
-            `Mất kết nối. Thử kết nối lại sau ${Math.round(delay / 1000)}s...`,
+            `Connection lost. Reconnecting in ${Math.round(delay / 1000)}s...`,
           );
 
           reconnectTimeoutRef.current = setTimeout(() => {
             if (mountedRef.current) {
               setReconnectCount((prev) => prev + 1);
               setError(
-                `Đang kết nối lại (lần ${
+                `Reconnecting (attempt ${
                   reconnectCount + 1
                 }/${maxReconnectAttempts})...`,
               );
@@ -124,14 +124,14 @@ export const useWebSocket = (
                 connect();
               } catch (error) {
                 const err = error as Error;
-                console.error("Lỗi khi thử kết nối lại:", err);
-                setError(`Không thể kết nối lại: ${err.message}`);
+                console.error("Error while reconnecting:", err);
+                setError(`Unable to reconnect: ${err.message}`);
               }
             }
           }, delay);
         } else if (reconnectCount >= maxReconnectAttempts) {
           setError(
-            "Không thể kết nối với server sau nhiều lần thử. Vui lòng tải lại trang.",
+            "Unable to connect to server after multiple attempts. Please reload the page.",
           );
         }
         intentionalCloseRef.current = false;
@@ -141,7 +141,7 @@ export const useWebSocket = (
         if (!mountedRef.current) return;
         console.error("WebSocket error:", error);
         console.error("WebSocket URL:", url);
-        setError("Lỗi kết nối WebSocket. Đang thử kết nối lại...");
+        setError("WebSocket connection error. Reconnecting...");
         onError?.(error);
       };
     } catch (err) {

@@ -50,21 +50,21 @@ export default function AdminRoadsPage() {
 
       if (!res.ok) {
         if (res.status === 403) {
-          setTrafficError("Chỉ admin mới được phép quản lý subprocess.");
+          setTrafficError("Only administrators can manage subprocesses.");
           return;
         }
         if (res.status === 401) {
-          setTrafficError("Vui lòng đăng nhập lại.");
+          setTrafficError("Please sign in again.");
           return;
         }
-        setTrafficError("Không thể tải trạng thái subprocess.");
+        setTrafficError("Unable to load subprocess statuses.");
         return;
       }
 
       const data = (await res.json()) as TrafficStatusResponse;
       setRoadStatuses(data?.roads ?? {});
     } catch {
-      setTrafficError("Lỗi kết nối khi tải trạng thái subprocess.");
+      setTrafficError("Connection error while loading subprocess statuses.");
     } finally {
       setTrafficLoading(false);
     }
@@ -93,13 +93,13 @@ export default function AdminRoadsPage() {
 
       if (!res.ok) {
         const err = await res.json().catch(() => null);
-        setTrafficError(err?.detail || "Không thể thao tác subprocess.");
+        setTrafficError(err?.detail || "Unable to control subprocess.");
         return;
       }
 
       await fetchTrafficStatuses();
     } catch {
-      setTrafficError("Lỗi kết nối khi thao tác subprocess.");
+      setTrafficError("Connection error while controlling subprocess.");
     } finally {
       setTrafficActionLoading((prev) => {
         const next = { ...prev };
@@ -116,7 +116,7 @@ export default function AdminRoadsPage() {
       try {
         if (!token) {
           setIsAdmin(false);
-          setError("Chưa đăng nhập");
+          setError("Not signed in");
           setLoading(false);
           return;
         }
@@ -130,8 +130,8 @@ export default function AdminRoadsPage() {
           setIsAdmin(false);
           setError(
             res.status === 401
-              ? "Không có quyền truy cập"
-              : "Không thể xác thực người dùng",
+              ? "Unauthorized access"
+              : "Unable to verify user",
           );
           setLoading(false);
           return;
@@ -142,12 +142,12 @@ export default function AdminRoadsPage() {
           const admin = me?.role_id === 0;
           setIsAdmin(admin);
           if (!admin) {
-            setError("Bạn không có quyền truy cập trang này");
+            setError("You do not have permission to access this page");
           }
         }
       } catch {
         setIsAdmin(false);
-        setError("Lỗi kết nối tới server");
+        setError("Failed to connect to server");
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -180,9 +180,9 @@ export default function AdminRoadsPage() {
   if (loading) {
     return (
       <div className="flex items-center justify-center p-12">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-indigo-600 border-t-transparent" />
-        <span className="ml-3 text-sm font-semibold text-slate-500">
-          Đang tải dữ liệu...
+        <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+        <span className="ml-3 font-mono text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          Loading...
         </span>
       </div>
     );
@@ -192,18 +192,18 @@ export default function AdminRoadsPage() {
   if (!isAdmin) {
     return (
       <div className="flex items-center justify-center p-12">
-        <div className="max-w-md w-full p-8 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center space-y-4 shadow-lg">
-          <h2 className="text-xl font-bold text-rose-600">
-            Truy cập bị từ chối
+        <div className="max-w-md w-full p-8 rounded-2xl bg-card border border-border text-center space-y-4 shadow-xl">
+          <h2 className="text-xl font-bold text-rose-500">
+            Access Denied
           </h2>
-          <p className="text-slate-500 dark:text-slate-400 font-medium">
-            {error || "Bạn không có quyền truy cập trang admin."}
+          <p className="text-muted-foreground font-medium">
+            {error || "You do not have permission to access the admin portal."}
           </p>
           <Button
             onClick={() => navigate("/home")}
-            className="w-full h-11 rounded-lg"
+            className="w-full h-11 rounded-xl font-semibold"
           >
-            Về trang chủ
+            Back to Dashboard
           </Button>
         </div>
       </div>
@@ -217,59 +217,59 @@ export default function AdminRoadsPage() {
   /* ── Main ──────────────────────────────────────────────── */
   return (
     <AdminLayout
-      subtitle="Admin — Hệ thống"
-      title="Quản lý tiến trình"
+      subtitle="Admin — System"
+      title="Process Management"
       headerActions={
         <Button
           variant="outline"
           size="sm"
           onClick={fetchTrafficStatuses}
-          className="h-9 rounded-lg border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 gap-2 font-semibold transition-all hover:bg-slate-50 dark:hover:bg-indigo-600 dark:hover:text-white dark:hover:border-indigo-600 text-slate-700 dark:text-slate-200 active:bg-indigo-700 active:text-white"
+          className="h-9 rounded-xl border-border bg-card/90 gap-2 font-semibold transition-all hover:border-primary/50 hover:text-primary"
         >
           <RefreshCw
             className={`h-4 w-4 ${trafficLoading ? "animate-spin" : ""}`}
           />
-          Làm mới trạng thái
+          Refresh Status
         </Button>
       }
     >
       <div className="space-y-6 pb-10">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-1">
-            <h3 className="text-lg font-bold text-slate-900 dark:text-white">
-              Danh sách Tuyến đường
+            <h3 className="text-lg font-bold text-foreground">
+              Monitored Routes
             </h3>
-            <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-              Điều khiển các tiến trình xử lý AI thời gian thực
+            <p className="font-mono text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
+              Control real-time AI traffic processing workers
             </p>
           </div>
 
           {/* Summary badges */}
           {roadEntries.length > 0 && (
-            <div className="flex items-center gap-3">
-              <div className="flex items-center gap-2 rounded-lg bg-emerald-50 dark:bg-emerald-900/20 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/30">
+            <div className="flex items-center gap-2.5">
+              <div className="flex items-center gap-2 rounded-full bg-emerald-500/10 px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 border border-emerald-500/30">
                 <div className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                {activeCount} Đang chạy
+                {activeCount} Running
               </div>
-              <div className="flex items-center gap-2 rounded-lg bg-slate-100 dark:bg-slate-800 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700">
-                Tổng: {roadEntries.length}
+              <div className="flex items-center gap-2 rounded-full bg-muted px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-muted-foreground border border-border">
+                Total: {roadEntries.length}
               </div>
             </div>
           )}
         </div>
 
-        <div className="grid grid-cols-1 gap-4">
+        <div className="grid grid-cols-1 gap-3.5">
           {trafficLoading && roadEntries.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-20 space-y-4">
-              <div className="h-10 w-10 animate-spin rounded-full border-4 border-indigo-600 border-t-transparent" />
-              <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">
-                Đang quét hệ thống...
+              <div className="h-10 w-10 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+              <p className="font-mono text-xs font-bold text-muted-foreground uppercase tracking-widest">
+                Scanning system...
               </p>
             </div>
           ) : roadEntries.length === 0 ? (
-            <div className="rounded-2xl border-2 border-dashed border-slate-200 dark:border-slate-800 py-16 text-center">
-              <p className="text-sm font-semibold text-slate-400">
-                Không tìm thấy subprocess khả dụng
+            <div className="rounded-2xl border-2 border-dashed border-border py-16 text-center">
+              <p className="text-sm font-semibold text-muted-foreground">
+                No subprocesses available
               </p>
             </div>
           ) : (
@@ -280,45 +280,45 @@ export default function AdminRoadsPage() {
               return (
                 <div
                   key={roadName}
-                  className={`flex flex-col gap-4 rounded-xl bg-white dark:bg-slate-900 border p-5 transition-all sm:flex-row sm:items-center sm:justify-between shadow-sm ${
+                  className={`flex flex-col gap-4 rounded-2xl bg-card/90 backdrop-blur-md border p-4 sm:p-5 transition-all sm:flex-row sm:items-center sm:justify-between shadow-sm ${
                     runtime.active
-                      ? "border-emerald-200 dark:border-emerald-800/40 shadow-emerald-500/5"
-                      : "border-slate-200 dark:border-slate-800"
+                      ? "border-emerald-500/35 shadow-[0_0_20px_rgba(0,229,153,0.06)]"
+                      : "border-border"
                   }`}
                 >
                   {/* Info */}
                   <div className="flex items-center gap-4 min-w-0">
                     <div
-                      className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-lg ${
+                      className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${
                         runtime.active
-                          ? "bg-emerald-600 text-white shadow-md"
-                          : "bg-slate-100 dark:bg-slate-800 text-slate-400"
+                          ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30"
+                          : "bg-muted text-muted-foreground border border-border"
                       }`}
                     >
                       {runtime.active ? (
-                        <Play className="h-6 w-6 fill-current" />
+                        <Play className="h-5 w-5 fill-current" />
                       ) : (
-                        <Square className="h-6 w-6 fill-current" />
+                        <Square className="h-5 w-5 fill-current" />
                       )}
                     </div>
-                    <div className="min-w-0 space-y-0.5">
-                      <h4 className="truncate text-lg font-bold text-slate-900 dark:text-white">
+                    <div className="min-w-0 space-y-1">
+                      <h4 className="truncate text-base sm:text-lg font-bold text-foreground">
                         {roadName}
                       </h4>
                       <div className="flex items-center gap-3">
                         <span
-                          className={`text-[10px] font-bold uppercase tracking-wider ${
+                          className={`font-mono text-[11px] font-semibold uppercase tracking-wider ${
                             runtime.active
                               ? "text-emerald-600 dark:text-emerald-400"
-                              : "text-slate-400 dark:text-slate-500"
+                              : "text-muted-foreground"
                           }`}
                         >
-                          {runtime.active ? "Đang chạy" : "Đã dừng"}
+                          {runtime.active ? "Running" : "Stopped"}
                         </span>
                         {runtime.pid && (
-                          <span className="text-[10px] font-semibold text-slate-400">
+                          <span className="font-mono text-[11px] text-muted-foreground">
                             PID:{" "}
-                            <span className="text-slate-700 dark:text-slate-300 font-mono">
+                            <span className="text-foreground font-semibold tabular-nums">
                               {runtime.pid}
                             </span>
                           </span>
@@ -332,25 +332,25 @@ export default function AdminRoadsPage() {
                     {!runtime.active ? (
                       <Button
                         size="sm"
-                        className="h-10 px-6 rounded-lg bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-bold text-xs transition-all hover:bg-slate-800 dark:hover:bg-slate-100 disabled:opacity-50"
+                        className="h-10 px-6 rounded-xl bg-primary text-primary-foreground font-bold text-xs transition-all hover:opacity-90 disabled:opacity-50"
                         disabled={Boolean(trafficActionLoading[startKey])}
                         onClick={() => manageRoadProcess(roadName, "start")}
                       >
                         {trafficActionLoading[startKey]
-                          ? "Đang chạy..."
-                          : "Kích hoạt"}
+                          ? "Starting..."
+                          : "Start"}
                       </Button>
                     ) : (
                       <Button
                         size="sm"
                         variant="destructive"
-                        className="h-10 px-6 rounded-lg font-bold text-xs transition-all disabled:opacity-50"
+                        className="h-10 px-6 rounded-xl font-bold text-xs transition-all disabled:opacity-50"
                         disabled={Boolean(trafficActionLoading[stopKey])}
                         onClick={() => manageRoadProcess(roadName, "stop")}
                       >
                         {trafficActionLoading[stopKey]
-                          ? "Đang dừng..."
-                          : "Dừng tiến trình"}
+                          ? "Stopping..."
+                          : "Stop"}
                       </Button>
                     )}
                   </div>
@@ -362,9 +362,9 @@ export default function AdminRoadsPage() {
 
         {/* Error */}
         {trafficError && (
-          <div className="rounded-xl border border-rose-200 dark:border-rose-800/50 bg-rose-50 dark:bg-rose-900/10 p-4 flex items-center gap-3 text-rose-600 dark:text-rose-400 shadow-sm">
+          <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-4 flex items-center gap-3 text-rose-600 dark:text-rose-400 shadow-sm">
             <RefreshCw className="h-4 w-4 shrink-0" />
-            <p className="text-xs font-bold uppercase tracking-wider">
+            <p className="font-mono text-xs font-bold uppercase tracking-wider">
               {trafficError}
             </p>
           </div>

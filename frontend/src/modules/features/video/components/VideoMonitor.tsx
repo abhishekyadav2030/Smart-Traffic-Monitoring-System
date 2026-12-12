@@ -6,23 +6,18 @@ import {
   Video,
   Car,
   Bike,
-  AlertTriangle,
-  CheckCircle,
-  Clock,
   Gauge,
   Wifi,
   WifiOff,
+  Maximize2,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import VideoModal from "./VideoModal";
-import { getThresholdForRoad } from "../../../../config/trafficThresholds";
-
-interface VehicleData {
-  count_car: number;
-  count_motor: number;
-  speed_car: number;
-  speed_motor: number;
-}
+import {
+  getTrafficStatus,
+  getSpeedStatus,
+  type TrafficDataMap,
+} from "../../traffic/utils/trafficStatus";
 
 interface StreamData {
   [roadName: string]: {
@@ -30,14 +25,10 @@ interface StreamData {
   };
 }
 
-interface TrafficData {
-  [roadName: string]: VehicleData;
-}
-
 interface VideoMonitorProps {
   streamData: StreamData;
   streamConnections: Record<string, boolean>;
-  trafficData: TrafficData;
+  trafficData: TrafficDataMap;
   allowedRoads: string[];
   selectedRoad: string | null;
   setSelectedRoad: (road: string | null) => void;
@@ -88,120 +79,36 @@ const VideoMonitor = ({
   const [modalOpen, setModalOpen] = useState(false);
   const [modalRoadName, setModalRoadName] = useState<string>("");
 
-  const getTrafficStatus = (roadName: string) => {
-    const data = trafficData[roadName];
-    if (!data)
-      return {
-        status: "unknown",
-        color: "gray",
-        icon: Clock,
-        text: "Không rõ",
-      };
-
-    // Prefer backend-provided classification when available
-    const densityFromBackend = (data as any)?.density_status;
-    if (densityFromBackend) {
-      if (densityFromBackend === "Tắc nghẽn")
-        return {
-          status: "congested",
-          color: "red",
-          icon: AlertTriangle,
-          text: densityFromBackend,
-        };
-      if (densityFromBackend === "Đông đúc")
-        return {
-          status: "busy",
-          color: "yellow",
-          icon: Clock,
-          text: densityFromBackend,
-        };
-      if (densityFromBackend === "Thông thoáng")
-        return {
-          status: "clear",
-          color: "green",
-          icon: CheckCircle,
-          text: densityFromBackend,
-        };
-    }
-
-    // Fallback to previous local thresholds if backend not providing
-    const threshold = getThresholdForRoad(roadName);
-    const totalVehicles = data.count_car + data.count_motor;
-
-    if (totalVehicles > threshold.c2)
-      return {
-        status: "congested",
-        color: "red",
-        icon: AlertTriangle,
-        text: "Tắc nghẽn",
-      };
-    if (totalVehicles > threshold.c1)
-      return { status: "busy", color: "yellow", icon: Clock, text: "Đông đúc" };
-    return {
-      status: "clear",
-      color: "green",
-      icon: CheckCircle,
-      text: "Thông thoáng",
-    };
-  };
-
-  const getSpeedStatus = (roadName: string) => {
-    const data = trafficData[roadName];
-    if (!data) return { speedText: "Không rõ", speedColor: "gray" };
-
-    const speedFromBackend = (data as any)?.speed_status;
-    if (speedFromBackend) {
-      if (speedFromBackend === "Nhanh chóng")
-        return { speedText: "Nhanh chóng", speedColor: "green" };
-      if (speedFromBackend === "Chậm chạp")
-        return { speedText: "Chậm chạp", speedColor: "orange" };
-    }
-
-    // Fallback
-    const threshold = getThresholdForRoad(roadName);
-    const avgSpeed = (data.speed_car + data.speed_motor) / 2;
-
-    if (avgSpeed >= threshold.v)
-      return { speedText: "Nhanh chóng", speedColor: "green" };
-    return { speedText: "Chậm chạp", speedColor: "orange" };
-  };
-
-  const getStatusBadgeVariant = (color: string) => {
-    switch (color) {
-      case "red":
-        return "destructive";
-      case "yellow":
-        return "secondary";
-      case "green":
-        return "default";
-      default:
-        return "outline";
-    }
-  };
+  const connectedCount =
+    Object.values(streamConnections).filter(Boolean).length;
+  const anyConnected = connectedCount > 0;
 
   if (loading) {
     return (
-      <Card>
+      <Card className="border-border bg-card/90 backdrop-blur-md shadow-sm">
         <CardHeader>
-          <CardTitle className="flex items-center space-x-2">
-            <Video className="h-4 w-4 sm:h-5 sm:w-5" />
-            <span className="text-sm sm:text-base">Giám Sát Video</span>
+          <CardTitle className="flex items-center gap-2 text-sm sm:text-base">
+            <Video className="h-4 w-4 sm:h-5 sm:w-5 text-primary" />
+            <span>Video Monitoring</span>
           </CardTitle>
         </CardHeader>
         <CardContent>
           <div
-            className={`grid gap-3 sm:gap-4 ${isFullscreen
+            className={`grid gap-4 ${
+              isFullscreen
                 ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
                 : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"
-              }`}
+            }`}
           >
-            {allowedRoads.map((road) => (
-              <div key={road} className="space-y-2 sm:space-y-3">
-                <Skeleton className="aspect-[3/2] w-full max-w-sm mx-auto rounded-lg" />
-                <Skeleton className="h-3 sm:h-4 w-3/4" />
-                <Skeleton className="h-3 sm:h-4 w-1/2" />
-              </div>
-            ))}
+            {(allowedRoads.length > 0 ? allowedRoads : ["1", "2", "3"]).map(
+              (road) => (
+                <div key={road} className="space-y-2.5">
+                  <Skeleton className="aspect-[3/2] w-full rounded-xl" />
+                  <Skeleton className="h-4 w-3/4" />
+                  <Skeleton className="h-4 w-1/2" />
+                </div>
+              ),
+            )}
           </div>
         </CardContent>
       </Card>
@@ -209,124 +116,138 @@ const VideoMonitor = ({
   }
 
   return (
-    <Card className="h-full">
-      <CardHeader className="px-3 sm:px-6">
+    <Card className="h-full border-border bg-card/90 backdrop-blur-md shadow-sm gap-0 py-0 overflow-hidden">
+      <CardHeader className="px-4 sm:px-5 py-4 border-b border-border">
         <div className="flex items-center justify-between flex-wrap gap-2">
-          <CardTitle className="flex items-center space-x-2">
-            <Video className="h-4 w-4 sm:h-5 sm:w-5" />
-            <span className="text-sm sm:text-base">Camera Giao Thông</span>
+          <CardTitle className="flex items-center gap-2 text-sm sm:text-base text-foreground">
+            <Video className="h-4 w-4 sm:h-5 sm:w-5 text-primary" />
+            <span>Traffic Cameras</span>
           </CardTitle>
-          {/* Connection Status */}
           {allowedRoads.length > 0 && (
             <div
-              className={`flex items-center gap-2 px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg text-xs sm:text-sm font-medium ${Object.values(streamConnections).some(Boolean)
-                  ? "bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-400"
-                  : "bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-400"
-                }`}
+              className={`inline-flex items-center gap-2 px-3 py-1 rounded-full border font-mono text-[11px] font-semibold ${
+                anyConnected
+                  ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-400"
+                  : "bg-rose-500/10 border-rose-500/30 text-rose-700 dark:text-rose-400"
+              }`}
             >
-              {Object.values(streamConnections).some(Boolean) ? (
+              {anyConnected ? (
                 <>
-                  <Wifi className="h-3 w-3 sm:h-4 sm:w-4" />
-                  <span>
-                    Đang kết nối với{" "}
-                    {Object.values(streamConnections).filter(Boolean).length}/
-                    {allowedRoads.length} camera
+                  <Wifi className="h-3.5 w-3.5" />
+                  <span className="tabular-nums">
+                    LIVE {connectedCount}/{allowedRoads.length} CAMERA
                   </span>
                 </>
               ) : (
                 <>
-                  <WifiOff className="h-3 w-3 sm:h-4 sm:w-4" />
-                  <span>Đang kết nối...</span>
+                  <WifiOff className="h-3.5 w-3.5" />
+                  <span>CONNECTING...</span>
                 </>
               )}
             </div>
           )}
         </div>
       </CardHeader>
-      <CardContent className="px-3 sm:px-6 max-h-[calc(100vh-12rem)] overflow-y-auto overscroll-contain">
+
+      <CardContent className="p-4 sm:p-5 max-h-[calc(100vh-14rem)] overflow-y-auto overscroll-contain">
         <div
-          className={`grid gap-4 sm:gap-6 ${isFullscreen
+          className={`grid gap-4 ${
+            isFullscreen
               ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
               : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"
-            }`}
+          }`}
         >
           <AnimatePresence>
             {allowedRoads.map((roadName) => {
               const streamEntry = streamData[roadName];
               const data = trafficData[roadName];
-              const { color, icon: Icon, text } = getTrafficStatus(roadName);
-              const { speedText, speedColor } = getSpeedStatus(roadName);
+              const {
+                icon: Icon,
+                text,
+                badgeClass,
+              } = getTrafficStatus(roadName, data);
+              const { speedText, badgeClass: speedBadgeClass } =
+                getSpeedStatus(roadName, data);
               const isSelected = selectedRoad === roadName;
+              const hasLiveStream = Boolean(streamEntry?.stream);
 
               return (
                 <motion.div
                   key={roadName}
-                  initial={{ opacity: 0, scale: 0.9 }}
-                  animate={{
-                    opacity: 1,
-                    scale: isSelected ? 1.05 : 1,
-                    transition: { duration: 0.3 },
-                  }}
-                  exit={{ opacity: 0, scale: 0.9 }}
-                  whileHover={{ scale: 1.02 }}
-                  className={`relative overflow-hidden rounded-xl border-2 transition-all duration-300 cursor-pointer inline-block w-full max-w-sm mx-auto ${isSelected
-                      ? "border-blue-500 shadow-lg shadow-blue-500/25"
-                      : "border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600"
-                    }`}
+                  initial={{ opacity: 0, scale: 0.96 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.96 }}
+                  transition={{ duration: 0.22 }}
+                  whileHover={{ y: -2 }}
+                  className={`group relative overflow-hidden rounded-xl border bg-background/70 transition-all duration-200 cursor-pointer w-full ${
+                    isSelected
+                      ? "border-primary ring-2 ring-primary/30 shadow-[0_0_24px_rgba(0,229,153,0.16)]"
+                      : "border-border hover:border-primary/45 hover:shadow-lg"
+                  }`}
                   onClick={() => {
                     setModalRoadName(roadName);
                     setModalOpen(true);
-                    if (setSelectedRoad) setSelectedRoad(roadName);
+                    setSelectedRoad(roadName);
                   }}
                 >
-                  {/* Video Frame (responsive) */}
-                  <div className="relative w-full max-w-sm mx-auto aspect-[3/2] bg-gray-100 dark:bg-gray-800 overflow-hidden">
-                    {streamEntry?.stream ? (
+                  {/* Video Frame */}
+                  <div className="relative w-full aspect-[3/2] bg-slate-950 overflow-hidden">
+                    {hasLiveStream ? (
                       <StreamVideo
                         stream={streamEntry.stream}
                         className="w-full h-full object-contain block"
                       />
                     ) : (
-                      <div className="w-full h-full flex items-center justify-center">
-                        <Video className="h-8 w-8 sm:h-12 sm:w-12 text-gray-400" />
+                      <div className="w-full h-full flex flex-col items-center justify-center gap-2 text-slate-500">
+                        <Video className="h-8 w-8 sm:h-10 sm:w-10 opacity-50" />
+                        <span className="font-mono text-[10px] uppercase tracking-wider">
+                          Waiting for stream...
+                        </span>
                       </div>
                     )}
 
+                    {/* Stream status chip */}
+                    <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5 rounded-md bg-black/70 backdrop-blur-md border border-white/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-white">
+                      <span
+                        className={`h-1.5 w-1.5 rounded-full ${
+                          hasLiveStream
+                            ? "bg-emerald-400 animate-pulse"
+                            : "bg-amber-400"
+                        }`}
+                      />
+                      {hasLiveStream ? "LIVE" : "STANDBY"}
+                    </div>
+
                     {/* Click to expand hint */}
-                    <div className="absolute inset-0 bg-black/0 hover:bg-black/10 transition-colors duration-200 flex items-center justify-center opacity-0 hover:opacity-100">
-                      <div className="bg-white/90 dark:bg-gray-900/90 text-gray-900 dark:text-white px-2 py-1 sm:px-3 sm:py-2 rounded-lg text-xs sm:text-sm font-medium backdrop-blur-sm">
-                        Click để phóng to
+                    <div className="absolute inset-0 bg-black/0 group-hover:bg-black/25 transition-colors duration-200 flex items-center justify-center opacity-0 group-hover:opacity-100">
+                      <div className="inline-flex items-center gap-1.5 bg-popover/95 text-popover-foreground border border-border px-3 py-1.5 rounded-lg text-xs font-semibold shadow-lg backdrop-blur-sm">
+                        <Maximize2 className="h-3.5 w-3.5 text-primary" />
+                        <span>Expand</span>
                       </div>
                     </div>
                   </div>
 
-                  {/* Info Panel (responsive) */}
-                  <div className="bg-white dark:bg-gray-900 p-2 sm:p-3">
-                    <h3 className="font-semibold text-sm sm:text-lg mb-2 sm:mb-3 flex items-center space-x-2">
-                      <span className="truncate">{roadName}</span>
-                    </h3>
+                  {/* Telemetry Info Panel */}
+                  <div className="p-3.5 space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <h3 className="font-semibold text-sm sm:text-base text-foreground truncate">
+                        {roadName}
+                      </h3>
+                    </div>
 
-                    {/* Status Badges */}
-                    <div className="mb-2 sm:mb-3 flex flex-wrap gap-1.5 sm:gap-2">
-                      {/* Mật độ Badge */}
+                    <div className="flex flex-wrap gap-1.5">
                       <Badge
-                        variant={getStatusBadgeVariant(color)}
-                        className="flex items-center space-x-1 text-xs"
+                        variant="outline"
+                        className={`flex items-center gap-1 text-[11px] ${badgeClass}`}
                       >
                         <Icon className="h-3 w-3" />
                         <span>{text}</span>
                       </Badge>
 
-                      {/* Tốc độ Badge */}
                       {data && (
                         <Badge
-                          variant={
-                            speedColor === "green" ? "default" : "secondary"
-                          }
-                          className={`flex items-center space-x-1 text-xs ${speedColor === "green"
-                              ? "bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-300"
-                              : "bg-orange-100 dark:bg-orange-900 text-orange-700 dark:text-orange-300"
-                            }`}
+                          variant="outline"
+                          className={`flex items-center gap-1 text-[11px] ${speedBadgeClass}`}
                         >
                           <Gauge className="h-3 w-3" />
                           <span>{speedText}</span>
@@ -335,50 +256,46 @@ const VideoMonitor = ({
                     </div>
 
                     {data ? (
-                      <div className="grid grid-cols-2 gap-2 sm:gap-4">
-                        {/* Car Stats */}
-                        <div className="flex items-center space-x-1 sm:space-x-2">
-                          <div className="p-1 sm:p-2 bg-blue-100 dark:bg-blue-900 rounded-lg">
-                            <Car className="h-3 w-3 sm:h-4 sm:w-4 text-blue-600 dark:text-blue-400" />
+                      <div className="grid grid-cols-2 gap-2.5 pt-1 border-t border-border/70">
+                        <div className="flex items-center gap-2 rounded-lg bg-muted/50 px-2.5 py-2">
+                          <div className="p-1.5 bg-cyan-500/12 text-cyan-600 dark:text-cyan-400 rounded-md">
+                            <Car className="h-3.5 w-3.5" />
                           </div>
                           <div className="min-w-0 flex-1">
-                            <p className="text-xs sm:text-sm font-medium text-gray-700 dark:text-gray-300">
-                              Ô tô
+                            <p className="text-[11px] font-medium text-muted-foreground">
+                              Cars
                             </p>
-                            <p className="font-semibold text-xs sm:text-base text-gray-900 dark:text-white">
+                            <p className="font-mono font-bold text-sm tabular-nums text-foreground">
                               {data.count_car}
                             </p>
-                            <p className="text-xs font-medium text-gray-600 dark:text-gray-400">
+                            <p className="font-mono text-[11px] tabular-nums text-muted-foreground">
                               {data.speed_car.toFixed(1)} km/h
                             </p>
                           </div>
                         </div>
 
-                        {/* Motorbike Stats */}
-                        <div className="flex items-center space-x-1 sm:space-x-2">
-                          <div className="p-1 sm:p-2 bg-green-100 dark:bg-green-900 rounded-lg">
-                            <Bike className="h-3 w-3 sm:h-4 sm:w-4 text-green-600 dark:text-green-400" />
+                        <div className="flex items-center gap-2 rounded-lg bg-muted/50 px-2.5 py-2">
+                          <div className="p-1.5 bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 rounded-md">
+                            <Bike className="h-3.5 w-3.5" />
                           </div>
                           <div className="min-w-0 flex-1">
-                            <p className="text-xs sm:text-sm font-medium text-gray-700 dark:text-gray-300">
-                              Xe máy
+                            <p className="text-[11px] font-medium text-muted-foreground">
+                              Motorbikes
                             </p>
-                            <p className="font-semibold text-xs sm:text-base text-gray-900 dark:text-white">
+                            <p className="font-mono font-bold text-sm tabular-nums text-foreground">
                               {data.count_motor}
                             </p>
-                            <p className="text-xs font-medium text-gray-600 dark:text-gray-400">
+                            <p className="font-mono text-[11px] tabular-nums text-muted-foreground">
                               {data.speed_motor.toFixed(1)} km/h
                             </p>
                           </div>
                         </div>
                       </div>
                     ) : (
-                      <div className="flex items-center justify-center py-2 sm:py-4">
-                        <div className="text-center">
-                          <Gauge className="h-6 w-6 sm:h-8 sm:w-8 text-gray-400 mx-auto mb-1 sm:mb-2" />
-                          <p className="text-xs sm:text-sm text-gray-500">
-                            Đang tải dữ liệu...
-                          </p>
+                      <div className="flex items-center justify-center py-3 border-t border-border/70">
+                        <div className="text-center flex items-center gap-2 text-muted-foreground">
+                          <Gauge className="h-4 w-4 opacity-70" />
+                          <span className="text-xs">Loading telemetry...</span>
                         </div>
                       </div>
                     )}

@@ -60,9 +60,9 @@ export const loadChatHistory = (): Message[] => {
   return [
     {
       id: "1",
-      text: "Xin chào! Tôi là trợ lý AI của hệ thống giao thông thông minh. Bạn có thể hỏi tôi về tình trạng giao thông hiện tại, thống kê xe cộ, hoặc bất kỳ thông tin nào về các tuyến đường đang được giám sát. Tôi có thể giúp gì cho bạn?",
+      text: "Hello! I am the AI assistant for the Smart Traffic Monitoring System. Ask me about live traffic conditions, vehicle counts, speeds, or any monitored road. How can I help you today?",
       user: false,
-      time: new Date().toLocaleTimeString("vi-VN"),
+      time: new Date().toLocaleTimeString("en-US"),
     },
   ];
 };

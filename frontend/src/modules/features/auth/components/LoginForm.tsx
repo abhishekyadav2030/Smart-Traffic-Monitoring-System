@@ -40,77 +40,82 @@ function Login({
         onLoginSuccess?.();
         navigate("/home");
       } else {
-        setError(data.detail || "Đăng nhập thất bại!");
+        setError(data.detail || "Sign in failed!");
       }
     } catch {
-      setError("Có lỗi xảy ra. Vui lòng thử lại.");
+      setError("An error occurred. Please try again.");
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-transparent px-4 py-10">
-      <div className="w-full max-w-lg space-y-8">
+    <div className="min-h-dvh w-full flex items-center justify-center bg-transparent px-4 py-10">
+      <div className="w-full max-w-md space-y-7">
         <div className="text-center space-y-4">
-          <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-[2rem] bg-white dark:bg-slate-900 shadow-2xl shadow-indigo-500/20 border border-indigo-100 dark:border-indigo-900/50">
-            <Car className="h-10 w-10 text-indigo-600 dark:text-indigo-400" />
+          <div className="mx-auto inline-flex items-center gap-2 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-emerald-700 dark:text-emerald-400">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+            Smart Traffic Telemetry
           </div>
-          <div className="space-y-2">
-            <h1 className="text-4xl font-bold text-slate-900 dark:text-white">
-              Chào mừng trở lại
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-[#00e599] to-[#22d3ee] text-[#04120c] shadow-[0_0_28px_rgba(0,229,153,0.28)]">
+            <Car className="h-8 w-8" />
+          </div>
+          <div className="space-y-1.5">
+            <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-foreground">
+              Welcome back
             </h1>
-            <p className="text-slate-500 dark:text-slate-400 font-medium">
-              Đăng nhập để vào hệ thống
+            <p className="text-sm text-muted-foreground font-medium">
+              Sign in to access the real-time traffic monitoring system
             </p>
           </div>
         </div>
 
         <div className="relative group">
-          <div className="absolute -inset-1 bg-gradient-to-r from-indigo-500 to-purple-600 rounded-3xl blur opacity-15 group-hover:opacity-25 transition duration-1000 group-hover:duration-200"></div>
-          <div className="relative bg-white/70 dark:bg-slate-900/70 backdrop-blur-2xl rounded-3xl border border-white/20 dark:border-slate-800/50 p-8 shadow-2xl">
-            <form onSubmit={handleLogin} className="space-y-6">
+          <div className="absolute -inset-px bg-gradient-to-r from-emerald-500/35 via-cyan-400/25 to-emerald-500/35 rounded-2xl blur-sm opacity-45 group-hover:opacity-75 transition duration-500" />
+          <div className="relative bg-card/90 backdrop-blur-2xl rounded-2xl border border-border p-7 sm:p-8 shadow-2xl">
+            <form onSubmit={handleLogin} className="space-y-5">
               <div className="space-y-4">
-                <div className="space-y-2">
-                  <label className="text-sm font-semibold text-slate-700 dark:text-slate-300 ml-1">
+                <div className="space-y-1.5">
+                  <label className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground ml-0.5 block">
                     Email
                   </label>
                   <div className="relative">
-                    <Mail className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400" />
+                    <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     <Input
                       type="email"
                       placeholder="name@example.com"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       required
-                      className="w-full h-12 rounded-xl border-slate-200 bg-white/50 px-12 dark:border-slate-700 dark:bg-slate-950/50 focus:ring-2 focus:ring-indigo-500 transition-all"
+                      className="w-full h-11 rounded-xl border-input bg-background/60 pl-10 pr-4 focus-visible:ring-2 focus-visible:ring-ring/40 transition-all"
                     />
                   </div>
                 </div>
 
-                <div className="space-y-2">
-                  <label className="text-sm font-semibold text-slate-700 dark:text-slate-300 ml-1">
-                    Mật khẩu
+                <div className="space-y-1.5">
+                  <label className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground ml-0.5 block">
+                    Password
                   </label>
                   <div className="relative">
-                    <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400" />
+                    <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     <Input
                       type={showPassword ? "text" : "password"}
                       placeholder="••••••••"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       required
-                      className="w-full h-12 rounded-xl border-slate-200 bg-white/50 px-12 dark:border-slate-700 dark:bg-slate-950/50 focus:ring-2 focus:ring-indigo-500 transition-all"
+                      className="w-full h-11 rounded-xl border-input bg-background/60 pl-10 pr-11 focus-visible:ring-2 focus-visible:ring-ring/40 transition-all"
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-indigo-500 transition-colors"
+                      aria-label={showPassword ? "Hide password" : "Show password"}
+                      className="absolute right-3.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-primary transition-colors cursor-pointer"
                     >
                       {showPassword ? (
-                        <EyeOff className="h-5 w-5" />
+                        <EyeOff className="h-4 w-4" />
                       ) : (
-                        <Eye className="h-5 w-5" />
+                        <Eye className="h-4 w-4" />
                       )}
                     </button>
                   </div>
@@ -118,7 +123,7 @@ function Login({
               </div>
 
               {error && (
-                <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-sm text-red-600 dark:text-red-400 text-center font-medium">
+                <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/25 text-sm text-rose-600 dark:text-rose-400 text-center font-medium">
                   {error}
                 </div>
               )}
@@ -126,22 +131,23 @@ function Login({
               <Button
                 type="submit"
                 disabled={loading}
-                className="w-full h-12 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-bold text-base shadow-xl hover:scale-[1.02] active:scale-[0.98] transition-all disabled:opacity-50"
+                className="w-full h-11 rounded-xl bg-primary text-primary-foreground font-bold text-sm tracking-wide shadow-[0_6px_20px_rgba(0,229,153,0.22)] hover:opacity-95 active:scale-[0.99] transition-all disabled:opacity-50"
               >
-                {loading ? "Đang xử lý..." : "Đăng nhập ngay"}
+                {loading ? "Signing in..." : "Sign in"}
               </Button>
             </form>
           </div>
         </div>
 
         <div className="text-center">
-          <p className="text-slate-500 dark:text-slate-400 font-medium">
-            Chưa có tài khoản?{" "}
+          <p className="text-sm text-muted-foreground font-medium">
+            Don&apos;t have an account?{" "}
             <button
+              type="button"
               onClick={() => onToggleRegister?.()}
-              className="text-indigo-600 dark:text-indigo-400 font-bold hover:underline cursor-pointer"
+              className="text-primary font-semibold hover:underline cursor-pointer"
             >
-              Tạo tài khoản miễn phí
+              Create a free account
             </button>
           </p>
         </div>

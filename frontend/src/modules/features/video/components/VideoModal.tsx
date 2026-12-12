@@ -2,19 +2,19 @@ import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, Maximize2, Minimize2, Video, Car, Bike, Timer } from "lucide-react";
 import { Button } from "@/ui/button";
-import { getThresholdForRoad } from "../../../../config/trafficThresholds";
+import { Badge } from "@/ui/badge";
+import {
+  getTrafficStatus,
+  getSpeedStatus,
+  type VehicleData,
+} from "../../traffic/utils/trafficStatus";
 
 interface VideoModalProps {
   isOpen: boolean;
   onClose: () => void;
   roadName: string;
   stream: MediaStream | null;
-  trafficData?: {
-    count_car: number;
-    count_motor: number;
-    speed_car: number;
-    speed_motor: number;
-  };
+  trafficData?: VehicleData;
 }
 
 const VideoModal = ({
@@ -45,28 +45,28 @@ const VideoModal = ({
   }, [stream]);
 
   useEffect(() => {
+    if (!isOpen) return;
+
+    const prevOverflow = document.body.style.overflow;
     const handleEscape = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         onClose();
       }
     };
 
-    if (isOpen) {
-      document.addEventListener("keydown", handleEscape);
-      document.body.style.overflow = "hidden";
-    }
+    document.addEventListener("keydown", handleEscape);
+    document.body.style.overflow = "hidden";
 
     return () => {
       document.removeEventListener("keydown", handleEscape);
-      document.body.style.overflow = "unset";
+      document.body.style.overflow = prevOverflow;
     };
   }, [isOpen, onClose]);
 
-  const toggleFullscreen = () => {
-    setIsFullscreen(!isFullscreen);
-  };
-
   if (!isOpen) return null;
+
+  const densityInfo = getTrafficStatus(roadName, trafficData);
+  const speedInfo = getSpeedStatus(roadName, trafficData);
 
   return (
     <AnimatePresence>
@@ -78,50 +78,54 @@ const VideoModal = ({
         onClick={onClose}
       >
         <motion.div
-          initial={{ scale: 0.8, opacity: 0 }}
+          initial={{ scale: 0.94, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
-          exit={{ scale: 0.8, opacity: 0 }}
-          transition={{ type: "spring", damping: 25, stiffness: 300 }}
-          className={`relative bg-white dark:bg-gray-900 rounded-xl shadow-2xl overflow-hidden ${isFullscreen
+          exit={{ scale: 0.94, opacity: 0 }}
+          transition={{ type: "spring", damping: 28, stiffness: 320 }}
+          className={`relative bg-card border border-border shadow-2xl overflow-hidden ${
+            isFullscreen
               ? "w-screen h-screen rounded-none"
-              : "w-[95vw] sm:w-auto h-auto max-w-6xl mx-4"
-            }`}
+              : "w-[95vw] sm:w-auto h-auto max-w-6xl mx-4 rounded-2xl"
+          }`}
           onClick={(e) => e.stopPropagation()}
         >
           {/* Header */}
-          <div className="flex items-center justify-between p-3 sm:p-4 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800">
-            <h2 className="text-base sm:text-xl font-semibold text-gray-900 dark:text-white flex items-center gap-2">
-              <Video className="h-5 w-5 sm:h-6 sm:w-6 text-blue-500" />
+          <div className="flex items-center justify-between p-3.5 sm:p-4 border-b border-border bg-muted/40">
+            <h2 className="text-base sm:text-lg font-semibold text-foreground flex items-center gap-2.5">
+              <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-primary/15 text-primary">
+                <Video className="h-4 w-4" />
+              </span>
               <span className="truncate">Camera: {roadName}</span>
             </h2>
-            <div className="flex items-center space-x-2">
+            <div className="flex items-center gap-1.5">
               <Button
                 variant="ghost"
                 size="icon"
-                onClick={toggleFullscreen}
-                className="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+                onClick={() => setIsFullscreen((v) => !v)}
+                aria-label={isFullscreen ? "Exit fullscreen" : "Fullscreen"}
+                className="text-muted-foreground hover:text-foreground"
               >
                 {isFullscreen ? (
-                  <Minimize2 className="h-5 w-5" />
+                  <Minimize2 className="h-4 w-4" />
                 ) : (
-                  <Maximize2 className="h-5 w-5" />
+                  <Maximize2 className="h-4 w-4" />
                 )}
               </Button>
               <Button
                 variant="ghost"
                 size="icon"
                 onClick={onClose}
-                className="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+                aria-label="Close"
+                className="text-muted-foreground hover:text-foreground"
               >
-                <X className="h-5 w-5" />
+                <X className="h-4 w-4" />
               </Button>
             </div>
           </div>
 
           {/* Video Content */}
           <div className="flex flex-col lg:flex-row max-h-[85vh] sm:max-h-[80vh]">
-            {/* Video */}
-            <div className="relative bg-gray-100 dark:bg-gray-700 p-3 sm:p-6 flex-1 flex items-center justify-center min-h-[40vh] lg:min-h-0">
+            <div className="relative bg-slate-950 p-3 sm:p-5 flex-1 flex items-center justify-center min-h-[40vh] lg:min-h-0">
               <div className="relative w-full h-full flex items-center justify-center">
                 {stream ? (
                   <video
@@ -134,225 +138,80 @@ const VideoModal = ({
                 ) : (
                   <div className="w-full h-full flex items-center justify-center text-white">
                     <div className="text-center">
-                      <div className="w-12 h-12 sm:w-16 sm:h-16 border-4 border-white/30 border-t-white rounded-full animate-spin mx-auto mb-4"></div>
-                      <p className="text-sm sm:text-base">Đang tải video...</p>
+                      <div className="w-12 h-12 sm:w-14 sm:h-14 border-4 border-white/20 border-t-primary rounded-full animate-spin mx-auto mb-3" />
+                      <p className="text-sm text-slate-300">Loading video stream...</p>
                     </div>
                   </div>
                 )}
               </div>
             </div>
 
-            {/* Traffic Info - Responsive Side/Bottom Panel */}
             {trafficData && (
-              <div className="p-3 sm:p-4 bg-gray-50 dark:bg-gray-800 border-t lg:border-t-0 lg:border-l border-gray-200 dark:border-gray-700 overflow-y-auto w-full lg:w-80 max-h-[40vh] lg:max-h-[80vh]">
-                <h3 className="text-sm sm:text-base font-semibold mb-3 sm:mb-4 text-gray-900 dark:text-white flex items-center space-x-2">
-                  <Timer className="h-4 w-4 sm:h-5 sm:w-5 text-blue-500" />
-                  <span>Thông Tin Giao Thông</span>
+              <div className="p-4 bg-muted/30 border-t lg:border-t-0 lg:border-l border-border overflow-y-auto w-full lg:w-80 max-h-[40vh] lg:max-h-[80vh] space-y-3">
+                <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
+                  <Timer className="h-4 w-4 text-primary" />
+                  <span>Traffic Telemetry</span>
                 </h3>
 
-                {/* Traffic Status Section */}
-                <div className="mb-3 sm:mb-4 bg-white dark:bg-gray-900 p-2 sm:p-3 rounded-lg shadow-sm">
-                  <h4 className="text-xs sm:text-sm font-medium mb-2 sm:mb-3 text-gray-800 dark:text-gray-200 flex items-center gap-2">
-                    <Timer className="h-3 w-3 sm:h-4 sm:w-4 text-blue-500" />
-                    Tình Trạng
+                <div className="bg-card border border-border p-3 rounded-xl space-y-2.5">
+                  <h4 className="font-mono text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    Status
                   </h4>
-                  <div className="space-y-2">
-                    {/* Đánh giá về số lượng phương tiện */}
-                    <div className="p-2 bg-gray-50 dark:bg-gray-800 rounded">
-                      {(() => {
-                        // Prefer backend-provided label
-                        const densityFromBackend = (trafficData as any)
-                          ?.density_status;
-                        if (densityFromBackend) {
-                          if (densityFromBackend === "Tắc nghẽn") {
-                            return (
-                              <div className="flex items-center justify-between">
-                                <span className="text-xs text-gray-600 dark:text-gray-400">
-                                  Mật độ:
-                                </span>
-                                <span className="font-medium text-xs sm:text-sm bg-red-100 dark:bg-red-900 px-2 py-1 rounded text-red-700 dark:text-red-300">
-                                  {densityFromBackend}
-                                </span>
-                              </div>
-                            );
-                          }
-                          if (densityFromBackend === "Đông đúc") {
-                            return (
-                              <div className="flex items-center justify-between">
-                                <span className="text-xs text-gray-600 dark:text-gray-400">
-                                  Mật độ:
-                                </span>
-                                <span className="font-medium text-xs sm:text-sm bg-yellow-100 dark:bg-yellow-900 px-2 py-1 rounded text-yellow-700 dark:text-yellow-300">
-                                  {densityFromBackend}
-                                </span>
-                              </div>
-                            );
-                          }
-                          return (
-                            <div className="flex items-center justify-between">
-                              <span className="text-xs text-gray-600 dark:text-gray-400">
-                                Mật độ:
-                              </span>
-                              <span className="font-medium text-xs sm:text-sm bg-green-100 dark:bg-green-900 px-2 py-1 rounded text-green-700 dark:text-green-300">
-                                {densityFromBackend}
-                              </span>
-                            </div>
-                          );
-                        }
-
-                        // Fallback: compute locally if backend not available
-                        const threshold = getThresholdForRoad(roadName);
-                        const totalVehicles =
-                          (trafficData?.count_car || 0) +
-                          (trafficData?.count_motor || 0);
-                        if (totalVehicles > threshold.c2) {
-                          return (
-                            <div className="flex items-center justify-between">
-                              <span className="text-xs text-gray-600 dark:text-gray-400">
-                                Mật độ:
-                              </span>
-                              <span className="font-medium text-xs sm:text-sm bg-red-100 dark:bg-red-900 px-2 py-1 rounded text-red-700 dark:text-red-300">
-                                Tắc nghẽn
-                              </span>
-                            </div>
-                          );
-                        } else if (totalVehicles > threshold.c1) {
-                          return (
-                            <div className="flex items-center justify-between">
-                              <span className="text-xs text-gray-600 dark:text-gray-400">
-                                Mật độ:
-                              </span>
-                              <span className="font-medium text-xs sm:text-sm bg-yellow-100 dark:bg-yellow-900 px-2 py-1 rounded text-yellow-700 dark:text-yellow-300">
-                                Đông đúc
-                              </span>
-                            </div>
-                          );
-                        }
-                        return (
-                          <div className="flex items-center justify-between">
-                            <span className="text-xs text-gray-600 dark:text-gray-400">
-                              Mật độ:
-                            </span>
-                            <span className="font-medium text-xs sm:text-sm bg-green-100 dark:bg-green-900 px-2 py-1 rounded text-green-700 dark:text-green-300">
-                              Thông thoáng
-                            </span>
-                          </div>
-                        );
-                      })()}
-                    </div>
-
-                    {/* Đánh giá về tốc độ */}
-                    <div className="p-2 bg-gray-50 dark:bg-gray-800 rounded">
-                      {(() => {
-                        const speedFromBackend = (trafficData as any)
-                          ?.speed_status;
-                        if (speedFromBackend) {
-                          if (speedFromBackend === "Nhanh chóng") {
-                            return (
-                              <div className="flex items-center justify-between">
-                                <span className="text-xs text-gray-600 dark:text-gray-400">
-                                  Vận tốc:
-                                </span>
-                                <span className="font-medium text-xs sm:text-sm bg-green-100 dark:bg-green-900 px-2 py-1 rounded text-green-700 dark:text-green-300">
-                                  {speedFromBackend}
-                                </span>
-                              </div>
-                            );
-                          }
-                          return (
-                            <div className="flex items-center justify-between">
-                              <span className="text-xs text-gray-600 dark:text-gray-400">
-                                Vận tốc:
-                              </span>
-                              <span className="font-medium text-xs sm:text-sm bg-orange-100 dark:bg-orange-900 px-2 py-1 rounded text-orange-700 dark:text-orange-300">
-                                {speedFromBackend}
-                              </span>
-                            </div>
-                          );
-                        }
-
-                        // Fallback
-                        const threshold = getThresholdForRoad(roadName);
-                        const avgSpeed =
-                          ((trafficData?.speed_car || 0) +
-                            (trafficData?.speed_motor || 0)) /
-                          2;
-                        if (avgSpeed >= threshold.v) {
-                          return (
-                            <div className="flex items-center justify-between">
-                              <span className="text-xs text-gray-600 dark:text-gray-400">
-                                Vận tốc:
-                              </span>
-                              <span className="font-medium text-xs sm:text-sm bg-green-100 dark:bg-green-900 px-2 py-1 rounded text-green-700 dark:text-green-300">
-                                Nhanh chóng
-                              </span>
-                            </div>
-                          );
-                        }
-                        return (
-                          <div className="flex items-center justify-between">
-                            <span className="text-xs text-gray-600 dark:text-gray-400">
-                              Vận tốc:
-                            </span>
-                            <span className="font-medium text-xs sm:text-sm bg-orange-100 dark:bg-orange-900 px-2 py-1 rounded text-orange-700 dark:text-orange-300">
-                              Chậm chạp
-                            </span>
-                          </div>
-                        );
-                      })()}
-                    </div>
+                  <div className="flex items-center justify-between p-2 bg-muted/50 rounded-lg">
+                    <span className="text-xs text-muted-foreground">Density</span>
+                    <Badge
+                      variant="outline"
+                      className={`text-xs ${densityInfo.badgeClass}`}
+                    >
+                      {densityInfo.text}
+                    </Badge>
+                  </div>
+                  <div className="flex items-center justify-between p-2 bg-muted/50 rounded-lg">
+                    <span className="text-xs text-muted-foreground">Speed</span>
+                    <Badge
+                      variant="outline"
+                      className={`text-xs ${speedInfo.badgeClass}`}
+                    >
+                      {speedInfo.speedText}
+                    </Badge>
                   </div>
                 </div>
 
-                {/* Car Section */}
-                <div className="mb-2 bg-white dark:bg-gray-900 p-2 sm:p-3 rounded-lg shadow-sm">
-                  <h4 className="text-xs sm:text-sm font-medium mb-2 text-gray-800 dark:text-gray-200 flex items-center gap-2">
-                    <Car className="h-3 w-3 sm:h-4 sm:w-4 text-blue-500" />
-                    Thông Tin Ô Tô
+                <div className="bg-card border border-border p-3 rounded-xl space-y-2">
+                  <h4 className="text-xs font-semibold text-foreground flex items-center gap-2">
+                    <Car className="h-4 w-4 text-cyan-500" />
+                    Cars
                   </h4>
-                  <div className="space-y-1.5 sm:space-y-2">
-                    <div className="flex justify-between items-center p-1.5 sm:p-2 bg-gray-50 dark:bg-gray-800 rounded">
-                      <span className="text-xs text-gray-600 dark:text-gray-400">
-                        Số lượng:
-                      </span>
-                      <span className="font-medium text-xs sm:text-sm bg-blue-100 dark:bg-blue-900 px-2 py-1 rounded text-blue-700 dark:text-blue-300">
-                        {trafficData?.count_car || 0}
-                      </span>
-                    </div>
-                    <div className="flex justify-between items-center p-1.5 sm:p-2 bg-gray-50 dark:bg-gray-800 rounded">
-                      <span className="text-xs text-gray-600 dark:text-gray-400">
-                        Vận tốc:
-                      </span>
-                      <span className="font-medium text-xs sm:text-sm bg-green-100 dark:bg-green-900 px-2 py-1 rounded text-green-700 dark:text-green-300">
-                        {trafficData?.speed_car || 0} km/h
-                      </span>
-                    </div>
+                  <div className="flex justify-between items-center p-2 bg-muted/50 rounded-lg">
+                    <span className="text-xs text-muted-foreground">Count</span>
+                    <span className="font-mono font-bold text-sm tabular-nums text-foreground">
+                      {trafficData.count_car || 0}
+                    </span>
+                  </div>
+                  <div className="flex justify-between items-center p-2 bg-muted/50 rounded-lg">
+                    <span className="text-xs text-muted-foreground">Speed</span>
+                    <span className="font-mono font-bold text-sm tabular-nums text-foreground">
+                      {trafficData.speed_car || 0} km/h
+                    </span>
                   </div>
                 </div>
 
-                {/* Motorcycle Section */}
-                <div className="mb-2 bg-white dark:bg-gray-900 p-2 sm:p-3 rounded-lg shadow-sm">
-                  <h4 className="text-xs sm:text-sm font-medium mb-2 text-gray-800 dark:text-gray-200 flex items-center gap-2">
-                    <Bike className="h-3 w-3 sm:h-4 sm:w-4 text-purple-500" />
-                    Thông Tin Xe Máy
+                <div className="bg-card border border-border p-3 rounded-xl space-y-2">
+                  <h4 className="text-xs font-semibold text-foreground flex items-center gap-2">
+                    <Bike className="h-4 w-4 text-primary" />
+                    Motorbikes
                   </h4>
-                  <div className="space-y-1.5 sm:space-y-2">
-                    <div className="flex justify-between items-center p-1.5 sm:p-2 bg-gray-50 dark:bg-gray-800 rounded">
-                      <span className="text-xs text-gray-600 dark:text-gray-400">
-                        Số lượng:
-                      </span>
-                      <span className="font-medium text-xs sm:text-sm bg-purple-100 dark:bg-purple-900 px-2 py-1 rounded text-purple-700 dark:text-purple-300">
-                        {trafficData?.count_motor || 0}
-                      </span>
-                    </div>
-                    <div className="flex justify-between items-center p-1.5 sm:p-2 bg-gray-50 dark:bg-gray-800 rounded">
-                      <span className="text-xs text-gray-600 dark:text-gray-400">
-                        Vận tốc:
-                      </span>
-                      <span className="font-medium text-xs sm:text-sm bg-green-100 dark:bg-green-900 px-2 py-1 rounded text-green-700 dark:text-green-300">
-                        {trafficData?.speed_motor || 0} km/h
-                      </span>
-                    </div>
+                  <div className="flex justify-between items-center p-2 bg-muted/50 rounded-lg">
+                    <span className="text-xs text-muted-foreground">Count</span>
+                    <span className="font-mono font-bold text-sm tabular-nums text-foreground">
+                      {trafficData.count_motor || 0}
+                    </span>
+                  </div>
+                  <div className="flex justify-between items-center p-2 bg-muted/50 rounded-lg">
+                    <span className="text-xs text-muted-foreground">Speed</span>
+                    <span className="font-mono font-bold text-sm tabular-nums text-foreground">
+                      {trafficData.speed_motor || 0} km/h
+                    </span>
                   </div>
                 </div>
               </div>

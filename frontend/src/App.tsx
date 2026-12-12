@@ -7,6 +7,7 @@ import {
   useNavigate,
   useLocation,
   NavLink,
+  Link,
 } from "react-router-dom";
 import { ThemeProvider, useTheme } from "next-themes";
 import { Toaster } from "sonner";
@@ -43,9 +44,9 @@ type NavItem = {
 };
 
 const navItems: NavItem[] = [
-  { to: "/home", label: "Trang Chủ", icon: Home },
-  { to: "/analys", label: "Phân Tích", icon: BarChart3 },
-  { to: "/chat", label: "Trợ Lý AI", icon: Bot },
+  { to: "/home", label: "Dashboard", icon: Home },
+  { to: "/analys", label: "Analytics", icon: BarChart3 },
+  { to: "/chat", label: "AI Assistant", icon: Bot },
 ];
 
 export default function App() {
@@ -102,11 +103,18 @@ function AppContent() {
         setShowUserDropdown(false);
       }
     };
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setShowUserDropdown(false);
+      }
+    };
     if (showUserDropdown) {
       document.addEventListener("mousedown", handleClickOutside);
+      document.addEventListener("keydown", handleEscape);
     }
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleEscape);
     };
   }, [showUserDropdown]);
 
@@ -141,117 +149,18 @@ function AppContent() {
   }, [authed]);
 
   return (
-    <div className={`app-shell ${isLoginPage ? "app-shell--login" : ""}`}>
-      <header className="app-header">
-        {!isLoginPage && (
-          <>
-            <a href="/home" className="app-brand" title="Trang chủ">
-              <span className="app-logo">
-                <Car className="h-6 w-6" />
-              </span>
-              <span className="app-brand-copy">
-                <strong>Smart Traffic System</strong>
-                <small>Realtime monitoring and analysis</small>
-              </span>
-            </a>
-
-            <nav className="app-nav" aria-label="Main navigation">
-              {navItems.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <NavLink
-                    key={item.to}
-                    to={item.to}
-                    className={({ isActive }) =>
-                      `app-nav-link ${isActive ? "app-nav-link--active" : ""}`
-                    }
-                  >
-                    <Icon className="h-4 w-4" />
-                    <span>{item.label}</span>
-                  </NavLink>
-                );
-              })}
-            </nav>
-          </>
-        )}
-
-        <div className={`app-actions ${isLoginPage ? 'ml-auto mr-4' : ''}`} ref={dropdownRef}>
-          {authed && !isLoginPage && (
-            <>
-              <button
-                className="app-account-trigger"
-                onClick={() => setShowUserDropdown((v) => !v)}
-                onMouseEnter={() => {
-                  if (hideDropdownTimeout.current)
-                    clearTimeout(hideDropdownTimeout.current);
-                  setShowUserDropdown(true);
-                }}
-                onMouseLeave={() => {
-                  hideDropdownTimeout.current = setTimeout(
-                    () => setShowUserDropdown(false),
-                    200,
-                  );
-                }}
-                type="button"
-              >
-                <UserCircle className="h-5 w-5" />
-                <span>Tài khoản</span>
-              </button>
-              <div
-                className={`app-account-dropdown ${showUserDropdown
-                    ? "opacity-100 scale-100 pointer-events-auto"
-                    : "opacity-0 scale-95 pointer-events-none"
-                  }`}
-                onMouseEnter={() => {
-                  if (hideDropdownTimeout.current)
-                    clearTimeout(hideDropdownTimeout.current);
-                  setShowUserDropdown(true);
-                }}
-                onMouseLeave={() => {
-                  hideDropdownTimeout.current = setTimeout(
-                    () => setShowUserDropdown(false),
-                    200,
-                  );
-                }}
-              >
-                {isAdmin && (
-                  <NavLink
-                    to="/admin/resources"
-                    className="app-account-item"
-                    onClick={() => setShowUserDropdown(false)}
-                  >
-                    <ShieldCheck className="h-4 w-4" />
-                    Trang Admin
-                  </NavLink>
-                )}
-                <NavLink
-                  to="/profile"
-                  className="app-account-item"
-                  onClick={() => setShowUserDropdown(false)}
-                >
-                  <Settings className="h-4 w-4" />
-                  Quản lý tài khoản
-                </NavLink>
-                <button
-                  className="app-account-item app-account-item--danger"
-                  onClick={() => {
-                    handleLogout();
-                    setShowUserDropdown(false);
-                  }}
-                  type="button"
-                >
-                  <LogOut className="h-4 w-4" /> Đăng xuất
-                </button>
-              </div>
-            </>
-          )}
-
+    <div
+      className={`app-shell ${isLoginPage ? "app-shell--login" : ""} ${isChatPage ? "app-shell--chat" : ""}`}
+    >
+      {isLoginPage ? (
+        <div className="fixed top-4 right-4 z-50">
           <Button
             variant="outline"
             size="icon"
             onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
             className="app-theme-toggle"
-            title={theme === "dark" ? "Chế độ sáng" : "Chế độ tối"}
+            aria-label={theme === "dark" ? "Light mode" : "Dark mode"}
+            title={theme === "dark" ? "Light mode" : "Dark mode"}
           >
             {theme === "dark" ? (
               <Sun className="h-4 w-4" />
@@ -260,7 +169,128 @@ function AppContent() {
             )}
           </Button>
         </div>
-      </header>
+      ) : (
+        <header className="app-header">
+          <Link to="/home" className="app-brand" title="Home">
+            <span className="app-logo">
+              <Car className="h-5 w-5" />
+            </span>
+            <span className="app-brand-copy">
+              <strong>Smart Traffic System</strong>
+              <small>Realtime AI Telemetry</small>
+            </span>
+          </Link>
+
+          <nav className="app-nav" aria-label="Main navigation">
+            {navItems.map((item) => {
+              const Icon = item.icon;
+              return (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  className={({ isActive }) =>
+                    `app-nav-link ${isActive ? "app-nav-link--active" : ""}`
+                  }
+                >
+                  <Icon className="h-4 w-4" />
+                  <span>{item.label}</span>
+                </NavLink>
+              );
+            })}
+          </nav>
+
+          <div className="app-actions" ref={dropdownRef}>
+            {authed && (
+              <>
+                <button
+                  className="app-account-trigger"
+                  onClick={() => setShowUserDropdown((v) => !v)}
+                  onMouseEnter={() => {
+                    if (hideDropdownTimeout.current)
+                      clearTimeout(hideDropdownTimeout.current);
+                    setShowUserDropdown(true);
+                  }}
+                  onMouseLeave={() => {
+                    hideDropdownTimeout.current = setTimeout(
+                      () => setShowUserDropdown(false),
+                      200,
+                    );
+                  }}
+                  aria-expanded={showUserDropdown}
+                  aria-haspopup="menu"
+                  type="button"
+                >
+                  <UserCircle className="h-4 w-4" />
+                  <span>Account</span>
+                </button>
+                <div
+                  role="menu"
+                  className={`app-account-dropdown ${
+                    showUserDropdown
+                      ? "opacity-100 scale-100 pointer-events-auto"
+                      : "opacity-0 scale-95 pointer-events-none"
+                  }`}
+                  onMouseEnter={() => {
+                    if (hideDropdownTimeout.current)
+                      clearTimeout(hideDropdownTimeout.current);
+                    setShowUserDropdown(true);
+                  }}
+                  onMouseLeave={() => {
+                    hideDropdownTimeout.current = setTimeout(
+                      () => setShowUserDropdown(false),
+                      200,
+                    );
+                  }}
+                >
+                  {isAdmin && (
+                    <NavLink
+                      to="/admin/resources"
+                      className="app-account-item"
+                      onClick={() => setShowUserDropdown(false)}
+                    >
+                      <ShieldCheck className="h-4 w-4" />
+                      Admin Panel
+                    </NavLink>
+                  )}
+                  <NavLink
+                    to="/profile"
+                    className="app-account-item"
+                    onClick={() => setShowUserDropdown(false)}
+                  >
+                    <Settings className="h-4 w-4" />
+                    Account Settings
+                  </NavLink>
+                  <button
+                    className="app-account-item app-account-item--danger"
+                    onClick={() => {
+                      handleLogout();
+                      setShowUserDropdown(false);
+                    }}
+                    type="button"
+                  >
+                    <LogOut className="h-4 w-4" /> Sign Out
+                  </button>
+                </div>
+              </>
+            )}
+
+            <Button
+              variant="outline"
+              size="icon"
+              onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+              className="app-theme-toggle"
+              aria-label={theme === "dark" ? "Light mode" : "Dark mode"}
+              title={theme === "dark" ? "Light mode" : "Dark mode"}
+            >
+              {theme === "dark" ? (
+                <Sun className="h-4 w-4" />
+              ) : (
+                <Moon className="h-4 w-4" />
+              )}
+            </Button>
+          </div>
+        </header>
+      )}
 
       <TrafficProvider>
         <main className={`app-main ${isLoginPage ? "app-main--login" : ""} ${isChatPage ? "app-main--chat" : ""}`}>

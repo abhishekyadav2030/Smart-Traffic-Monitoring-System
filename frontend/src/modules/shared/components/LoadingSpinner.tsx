@@ -15,7 +15,7 @@ const LoadingSpinner = ({ size = "md", className }: LoadingSpinnerProps) => {
 
   return (
     <Loader2
-      className={cn("animate-spin text-blue-500", sizeClasses[size], className)}
+      className={cn("animate-spin text-primary", sizeClasses[size], className)}
     />
   );
 };
